@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Modern Root Finder</title>
+    <style>
+    
+        :root {
+            --bg-color: #0f172a;       
+            --card-bg: #1e293b;        
+            --text-main: #f8fafc;     
+            --text-muted: #94a3b8;     
+            --accent: #06b6d4;         
+            --accent-hover: #22d3ee;
+            --success-bg: #064e3b;
+            --success-text: #6ee7b7;
+            --error-bg: #7f1d1d;
+            --error-text: #fca5a5;
+        }
+
+        body { 
+            font-family: 'Inter', 'Segoe UI', sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-main);
+            display: flex; 
+            justify-content: center; 
+            padding: 40px 20px; 
+            margin: 0;
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
+            width: 100%; 
+            max-width: 450px; 
+            border: 1px solid #334155;
+        }
+
+        h2 { 
+            color: var(--accent); 
+            text-align: center; 
+            margin-bottom: 25px; 
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .input-group { margin-bottom: 20px; }
+
+        label { 
+            display: block; 
+            font-size: 0.85rem;
+            font-weight: 600; 
+            margin-bottom: 8px; 
+            color: var(--text-muted); 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 12px 16px; 
+            border: 2px solid #334155; 
+            border-radius: 10px; 
+            box-sizing: border-box; 
+            font-size: 16px; 
+            background: #0f172a;
+            color: white;
+            transition: all 0.3s ease; 
+        }
+
+        input:focus { 
+            border-color: var(--accent); 
+            outline: none; 
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+        }
+
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            background: var(--accent); 
+            color: var(--bg-color); 
+            border: none; 
+            border-radius: 10px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            font-size: 16px; 
+            transition: transform 0.1s, background 0.3s;
+        }
+
+        button:hover { 
+            background: var(--accent-hover); 
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #output { 
+            margin-top: 25px; 
+            padding: 15px; 
+            border-radius: 10px; 
+            display: none; 
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .success { 
+            background: var(--success-bg); 
+            color: var(--success-text); 
+            border: 1px solid #065f46; 
+        }
+
+        .error { 
+            background: var(--error-bg); 
+            color: var(--error-text); 
+            border: 1px solid #991b1b; 
+        }
+
+        .example { 
+            font-size: 0.75rem; 
+            color: var(--text-muted); 
+            margin-top: 6px; 
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Newton-Raphson</h2>
+    
+    <div class="input-group">
+        <label>Function f(x):</label>
+        <input type="text" id="func" value="sin(x) - 0.5">
+        <div class="example">Examples: cos(x), x^2 - 4, exp(x)</div>
+    </div>
+
+    <div class="input-group">
+        <label>Derivative f'(x):</label>
+        <input type="text" id="deriv" value="cos(x)">
+    </div>
+
+    <div class="input-group">
+        <label>Start Guess (x₀):</label>
+        <input type="number" id="x0" value="1" step="any">
+    </div>
+
+    <button onclick="calculateRoot()">Find Root</button>
+
+    <div id="output"></div>
+</div>
+
+<script>
+    function cleanMath(str) {
+        return str.toLowerCase()
+            .replace(/sin/g, 'Math.sin')
+            .replace(/cos/g, 'Math.cos')
+            .replace(/tan/g, 'Math.tan')
+            .replace(/exp/g, 'Math.exp')
+            .replace(/log/g, 'Math.log')
+            .replace(/pow/g, 'Math.pow')
+            .replace(/sqrt/g, 'Math.sqrt')
+            .replace(/pi/g, 'Math.PI')
+            .replace(/\^/g, '**'); 
+    }
+
+    function calculateRoot() {
+        const rawFunc = document.getElementById('func').value;
+        const rawDeriv = document.getElementById('deriv').value;
+        let x = parseFloat(document.getElementById('x0').value);
+        const output = document.getElementById('output');
+
+        try {
+            const f = new Function('x', `return ${cleanMath(rawFunc)}`);
+            const df = new Function('x', `return ${cleanMath(rawDeriv)}`);
+
+            let iterations = 0;
+            let tolerance = 0.0000001;
+            let maxIter = 50;
+
+            while (iterations < maxIter) {
+                let y = f(x);
+                let dy = df(x);
+                
+                if (Math.abs(dy) < 1e-10) break; 
+
+                let nextX = x - (y / dy);
+                
+                if (Math.abs(nextX - x) < tolerance) {
+                    x = nextX;
+                    break;
+                }
+                x = nextX;
+                iterations++;
+            }
+
+            output.style.display = 'block';
+            output.className = 'success';
+            output.innerHTML = `<strong>Root Found!</strong><br>x ≈ ${x.toFixed(8)}<br><small>Completed in ${iterations} iterations</small>`;
+
+        } catch (err) {
+            output.style.display = 'block';
+            output.className = 'error';
+            output.innerHTML = `<strong>Error:</strong> Check your math syntax. Ensure you use * for multiplication.`;
+        }
+    }
+</script>
+
+</body>
+</html>
